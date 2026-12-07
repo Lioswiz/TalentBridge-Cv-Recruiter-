@@ -1,0 +1,155 @@
+{
+  "name": "TalentBridge - Recruitment Report",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "TalentBridge Recruitment Report",
+        "formDescription": "Generate a structured screening report and recruiter-confirmed shortlist for the hiring manager.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "vacancy_id",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "TB-CSA-001"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -560,
+        -48
+      ],
+      "id": "8cf3041e-8496-4c91-82e5-4db10764d6ce",
+      "name": "Recruitment Report Request",
+      "webhookId": "7a47735a-c23d-41b2-ab82-869eabc62ad7",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "rkHL3lnQIbVEcjq5",
+          "name": "TalentBridge Recruiter Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "a8MyURXJNEtkZaB6",
+          "mode": "list",
+          "cachedResultName": "talentbridge_applications",
+          "cachedResultUrl": "/projects/Av0iXgC28VISQyJn/datatables/a8MyURXJNEtkZaB6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "vacancy_id",
+              "keyValue": "={{ $json.vacancy_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        -48
+      ],
+      "id": "05f67894-2afa-4bae-8b42-16fd860494a0",
+      "name": "Retrieve Candidate Records",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst vacancyId = String(\n  $('Recruitment Report Request')\n    .first().json.vacancy_id || ''\n).trim();\n\nif (!vacancyId) {\n  throw new Error('Vacancy reference is required.');\n}\n\nconst records = $input.all()\n  .map(item => item.json)\n  .filter(r =>\n    r.application_reference &&\n    String(r.vacancy_id || '').trim() === vacancyId\n  );\n\nconst clean = (value, fallback = 'Not recorded') => {\n  if (\n    value === null ||\n    value === undefined ||\n    String(value).trim() === ''\n  ) {\n    return fallback;\n  }\n\n  return String(value).trim();\n};\n\nconst parseField = (value) => {\n  if (!value) return [];\n\n  if (Array.isArray(value)) return value;\n\n  if (typeof value === 'object') return [value];\n\n  try {\n    const parsed = JSON.parse(value);\n\n    if (parsed === null) return [];\n\n    return Array.isArray(parsed)\n      ? parsed\n      : [parsed];\n\n  } catch {\n    return [String(value)];\n  }\n};\n\nconst normalizeTriage = (value) => {\n  const status = clean(\n    value,\n    'Not yet screened'\n  );\n\n  if (\n    status.toLowerCase() === 'pending screening' ||\n    status.toLowerCase() === 'not yet screened'\n  ) {\n    return 'Not yet screened';\n  }\n\n  return status;\n};\n\nconst candidates = records.map(r => ({\n  application_reference: r.application_reference,\n  vacancy_id: r.vacancy_id,\n\n  application_status:\n    clean(r.application_status),\n\n  triage_status:\n    normalizeTriage(r.triage_status),\n\n  review_status:\n    clean(r.review_status, 'Pending'),\n\n  declared_qualification:\n    clean(r.qualification),\n\n  extracted_qualification:\n    clean(r.extracted_qualification),\n\n  relevant_experience:\n    parseField(r.relevant_experience),\n\n  relevant_skills:\n    parseField(r.relevant_skills),\n\n  availability:\n    clean(r.availability),\n\n  supporting_evidence:\n    parseField(r.supporting_evidence),\n\n  missing_information:\n    parseField(r.missing_information),\n\n  conflicting_information:\n    parseField(r.conflicting_information),\n\n  verification_notes:\n    parseField(r.verification_notes),\n\n  qualification_check:\n    clean(r.qualification_check),\n\n  experience_check:\n    clean(r.experience_check),\n\n  communication_check:\n    clean(r.communication_check),\n\n  availability_check:\n    clean(r.availability_check),\n\n  recruiter_decision:\n    clean(r.recruiter_decision, 'Not yet decided'),\n\n  review_reason:\n    clean(r.review_reason),\n\n  reviewed_by:\n    clean(r.reviewed_by, ''),\n\n  reviewed_at:\n    clean(r.reviewed_at, '')\n}));\n\n// Report completed human shortlist decisions.\n// Flag inconsistent historical records for reconciliation.\n\nconst shortlist = candidates.filter(c =>\n  c.recruiter_decision.toLowerCase() === 'shortlisted' &&\n  c.review_status.toLowerCase() === 'completed' &&\n  c.reviewed_by !== '' &&\n  c.reviewed_at !== '' &&\n  c.review_reason !== 'Not recorded'\n);\n\nconst shortlistWarnings = shortlist\n  .filter(c =>\n    c.triage_status !== 'Meets stated criteria' ||\n    c.qualification_check !== 'Meets requirement' ||\n    c.experience_check !== 'Meets requirement' ||\n    c.communication_check !== 'Meets requirement' ||\n    c.availability_check !== 'Meets requirement'\n  )\n  .map(c => ({\n    application_reference:\n      c.application_reference,\n    warning:\n      'Recorded human shortlist decision requires administrative reconciliation of assessment fields.'\n  }));\n\nconst countTriage = status =>\n  candidates.filter(\n    c => c.triage_status === status\n  ).length;\n\nconst summary = {\n  total_applications:\n    candidates.length,\n\n  meets_stated_criteria:\n    countTriage('Meets stated criteria'),\n\n  needs_human_review:\n    countTriage('Needs human review'),\n\n  missing_information:\n    countTriage('Missing information'),\n\n  not_yet_screened:\n    countTriage('Not yet screened'),\n\n  other_triage_statuses:\n    candidates.filter(c =>\n      ![\n        'Meets stated criteria',\n        'Needs human review',\n        'Missing information',\n        'Not yet screened'\n      ].includes(c.triage_status)\n    ).length,\n\n  pending_reviews:\n    candidates.filter(c =>\n      c.review_status.toLowerCase() === 'pending'\n    ).length,\n\n  confirmed_shortlist:\n    shortlist.length\n};\n\nreturn [{\n  json: {\n    report_title:\n      'TalentBridge Recruitment Report',\n\n    vacancy_id: vacancyId,\n\n    vacancy_title:\n      records.length > 0\n        ? clean(\n            records[0].vacancy_title,\n            'Not recorded'\n          )\n        : 'Customer Support Associate',\n\n    generated_at:\n      new Date().toISOString(),\n\n    summary,\n\n    candidate_register: candidates,\n\n    confirmed_shortlist: shortlist,\n\n    shortlist_warnings: shortlistWarnings,\n\n    shortlist_notice:\n      shortlist.length === 0\n        ? 'No candidates have a recorded, completed human shortlist decision.'\n        : 'Only recorded, completed human shortlist decisions are included.' +\n          (shortlistWarnings.length\n            ? ' Warning: Some records require administrative reconciliation.'\n            : ''),\n\n    disclaimer:\n      'Screening outcomes support human review. They do not constitute automatic employment decisions.'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        -48
+      ],
+      "id": "60ea5943-9ce9-49c9-aa88-fb0c6329fdad",
+      "name": "Generate Recruitment Report"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "TalentBridge Recruitment Report",
+        "completionMessage": "=\n{{\n  'VACANCY: ' + $json.vacancy_title + '\\n' +\n  'Vacancy Reference: ' + $json.vacancy_id + '\\n\\n' +\n\n  'RECRUITMENT SUMMARY\\n' +\n  '-----------------------------\\n' +\n  'Total Applications: ' +\n    $json.summary.total_applications + '\\n' +\n\n  'Meets Stated Criteria: ' +\n    $json.summary.meets_stated_criteria + '\\n' +\n\n  'Needs Human Review: ' +\n    $json.summary.needs_human_review + '\\n' +\n\n  'Missing Information: ' +\n    $json.summary.missing_information + '\\n' +\n\n  'Not Yet Screened: ' +\n    $json.summary.not_yet_screened + '\\n' +\n\n  'Other Triage Statuses: ' +\n    $json.summary.other_triage_statuses + '\\n' +\n\n  'Pending Reviews: ' +\n    $json.summary.pending_reviews + '\\n' +\n\n  'Confirmed Shortlist: ' +\n    $json.summary.confirmed_shortlist + '\\n\\n' +\n\n  'HUMAN-CONFIRMED SHORTLIST\\n' +\n  '-----------------------------\\n' +\n\n  ($json.confirmed_shortlist.length > 0\n    ? $json.confirmed_shortlist.map((c, i) =>\n        (i + 1) + '. ' + c.application_reference +\n        '\\nDecision: ' + c.recruiter_decision +\n        '\\nReason: ' + c.review_reason\n      ).join('\\n\\n')\n    : $json.shortlist_notice) +\n\n  '\\n\\nCANDIDATE REGISTER\\n' +\n  '-----------------------------\\n' +\n\n  $json.candidate_register.map((c, i) =>\n    (i + 1) + '. ' + c.application_reference +\n    '\\nApplication Status: ' + c.application_status +\n    '\\nTriage: ' + c.triage_status +\n    '\\nReview Status: ' + c.review_status +\n    '\\nQualification: ' + c.extracted_qualification +\n    '\\nExperience: ' + JSON.stringify(c.relevant_experience) +\n    '\\nSkills: ' + JSON.stringify(c.relevant_skills) +\n    '\\nAvailability: ' + c.availability +\n    '\\nEvidence: ' + JSON.stringify(c.supporting_evidence) +\n    '\\nMissing Information: ' +\n      JSON.stringify(c.missing_information) +\n    '\\nConflicts: ' +\n      JSON.stringify(c.conflicting_information) +\n    '\\nVerification Notes: ' +\n      JSON.stringify(c.verification_notes) +\n    '\\nRecruiter Decision: ' + c.recruiter_decision +\n    '\\nReason: ' + c.review_reason\n  ).join('\\n\\n') +\n\n  '\\n\\nIMPORTANT NOTICE\\n' +\n  $json.disclaimer\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "855b5a98-e551-44a8-b313-0f193cf15861",
+      "name": "Display Recruitment Report",
+      "webhookId": "2579d060-0802-4cfa-a043-66cf81dfd1f2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recruitment Report Request": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Candidate Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Candidate Records": {
+      "main": [
+        [
+          {
+            "node": "Generate Recruitment Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Recruitment Report": {
+      "main": [
+        [
+          {
+            "node": "Display Recruitment Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f908e685-8357-4aed-a309-5733cd241c02",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "727ceab11cbdc6285ddb60e8f21a0919e5fad5551e65ea2f29f20bc678835c8c"
+  },
+  "nodeGroups": [],
+  "id": "MJHmhl7a2pvJ6lSL",
+  "tags": []
+}
