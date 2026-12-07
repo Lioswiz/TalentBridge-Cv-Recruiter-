@@ -1,0 +1,1190 @@
+{
+  "name": "TalentBridge - Recruiter Review",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "a8MyURXJNEtkZaB6",
+          "mode": "list",
+          "cachedResultName": "talentbridge_applications",
+          "cachedResultUrl": "/projects/Av0iXgC28VISQyJn/datatables/a8MyURXJNEtkZaB6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "application_reference",
+              "keyValue": "={{ $json.application_reference.trim() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1120,
+        -544
+      ],
+      "id": "ec1fc0f8-6922-44f3-a481-6c5b6e5f5d4b",
+      "name": "Retrieve Candidate Record",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c908832b-93c0-4845-9a27-6de62d9b7361",
+              "leftValue": "={{ $json.application_reference }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -944,
+        -480
+      ],
+      "id": "2e6631f5-1d95-4b64-8e70-c76a0fb302d7",
+      "name": "Candidate Found?"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "html",
+              "html": "\n{{ (() => {\n  const esc = (value) => String(value ?? 'Not provided')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&#39;');\n\n  const fields = [\n    ['Application Reference', $json.application_reference],\n    ['Candidate Name', $json.full_name],\n    ['Vacancy', $json.vacancy_title],\n    ['Declared Qualification', $json.qualification],\n    ['Extracted Qualification', $json.extracted_qualification],\n    ['Availability', $json.availability],\n    ['Communication Response', $json.communication_response],\n    ['Relevant Experience', $json.relevant_experience],\n    ['Relevant Skills', $json.relevant_skills],\n    ['Supporting Evidence', $json.supporting_evidence],\n    ['Missing Information', $json.missing_information],\n    ['Conflicting Information', $json.conflicting_information],\n    ['Verification Notes', $json.verification_notes],\n    ['Original CV Text', $json.cv_text]\n  ];\n\n  return '<h2>Candidate Evidence Summary</h2>' +\n    '<p>All applicant claims require human verification.</p>' +\n    fields.map(([label, value]) =>\n      '<h4>' + esc(label) + '</h4><p>' +\n      esc(value).replace(/\\n/g, '<br>') +\n      '</p><hr>'\n    ).join('');\n})() }}\n"
+            },
+            {
+              "fieldLabel": "qualification_check",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Meets requirement"
+                  },
+                  {
+                    "option": "Does not meet requirement"
+                  },
+                  {
+                    "option": "Requires verification"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "experience_check",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Meets requirement"
+                  },
+                  {
+                    "option": "Does not meet requirement"
+                  },
+                  {
+                    "option": "Requires verification"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "communication_check",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Meets requirement"
+                  },
+                  {
+                    "option": "Does not meet requirement"
+                  },
+                  {
+                    "option": "Requires verification"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "availability_check",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Meets requirement"
+                  },
+                  {
+                    "option": "Does not meet requirement"
+                  },
+                  {
+                    "option": "Requires verification"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "triage_status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Meets stated criteria"
+                  },
+                  {
+                    "option": "Needs human review"
+                  },
+                  {
+                    "option": "Missing information"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "recruiter_decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Shortlisted"
+                  },
+                  {
+                    "option": "Not shortlisted"
+                  },
+                  {
+                    "option": "Request additional information"
+                  },
+                  {
+                    "option": "Hold for further review"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "review_reason",
+              "fieldType": "textarea",
+              "placeholder": "Explain your review findings",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "reviewed_by",
+              "placeholder": "Enter recruiter name",
+              "requiredField": true
+            }
+          ]
+        },
+        "limitWaitTime": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        -768,
+        -576
+      ],
+      "id": "03f8af2e-cc18-407d-92db-28622a937438",
+      "name": "Display Candidate Evidence",
+      "webhookId": "283a2d85-285c-4348-bac2-580604495ebd"
+    },
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "TalentBridge Recruiter Review",
+        "formDescription": "Review candidate evidence and record an authorised recruitment decision.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "application_reference",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -1280,
+        -672
+      ],
+      "id": "7e04731c-98e5-446e-988d-8cfac9c3cd7c",
+      "name": "TalentBridge Recruiter Review",
+      "webhookId": "0698b8b0-940f-46b9-a64c-6301aa7851ba",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "rkHL3lnQIbVEcjq5",
+          "name": "TalentBridge Recruiter Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rawReview = $input.first().json;\n\nconst review = Object.fromEntries(\n  Object.entries(rawReview).map(([key, value]) => [\n    key.trim(),\n    value\n  ])\n);\n\nconst candidates =\n  $('Retrieve Candidate Record').all();\n\nconst candidate = candidates[0]?.json || {};\n\nconst errors = [];\n\nconst clean = (value) =>\n  String(value ?? '')\n    .trim()\n    .replace(/\\s+/g, ' ');\n\nconst assessmentFields = [\n  'qualification_check',\n  'experience_check',\n  'communication_check',\n  'availability_check'\n];\n\nconst allowedAssessments = [\n  'Meets requirement',\n  'Does not meet requirement',\n  'Requires verification'\n];\n\nconst allowedTriage = [\n  'Meets stated criteria',\n  'Needs human review',\n  'Missing information'\n];\n\nconst allowedDecisions = [\n  'Shortlisted',\n  'Not shortlisted',\n  'Request additional information',\n  'Hold for further review'\n];\n\n// Validate individual assessments\n\nconst assessments = {};\n\nfor (const field of assessmentFields) {\n  assessments[field] = clean(review[field]);\n\n  if (!allowedAssessments.includes(\n    assessments[field]\n  )) {\n    errors.push(\n      `${field} is missing or invalid`\n    );\n  }\n}\n\n// Validate triage status\n\nconst triage = clean(review.triage_status);\n\nif (!allowedTriage.includes(triage)) {\n  errors.push(\n    `Invalid triage status: ${JSON.stringify(triage)}`\n  );\n}\n\n// Validate recruiter decision\n\nconst decision = clean(\n  review.recruiter_decision\n);\n\nif (!allowedDecisions.includes(decision)) {\n  errors.push('Invalid recruiter decision');\n}\n\n// Validate reason and reviewer\n\nconst reason = String(\n  review.review_reason ?? ''\n).trim();\n\nconst reviewer = clean(review.reviewed_by);\n\nif (reason.length < 20) {\n  errors.push(\n    'Provide a detailed review reason of at least 20 characters'\n  );\n}\n\nif (!reviewer) {\n  errors.push('Recruiter name is required');\n}\n\n// Validate candidate record\n\nif (\n  candidates.length !== 1 ||\n  !candidate.application_reference\n) {\n  errors.push(\n    'A unique candidate record could not be identified'\n  );\n}\n\nif (candidate.review_status !== 'Pending') {\n  errors.push(\n    'Application is not pending review'\n  );\n}\n\n// Check consistency of human assessments\n\nconst allRequirementsMet =\n  assessmentFields.every(\n    field =>\n      assessments[field] === 'Meets requirement'\n  );\n\nconst requiresVerification =\n  assessmentFields.some(\n    field =>\n      assessments[field] === 'Requires verification'\n  );\n\n// Prevent inconsistent triage submissions\n\nif (\n  triage === 'Meets stated criteria' &&\n  !allRequirementsMet\n) {\n  errors.push(\n    'Meets stated criteria requires all four recruiter assessments to be marked Meets requirement.'\n  );\n}\n\n// Require consistent human shortlist records\n\nif (\n  decision === 'Shortlisted' &&\n  triage !== 'Meets stated criteria'\n) {\n  errors.push(\n    'A shortlist decision requires a consistent recruiter-confirmed triage status.'\n  );\n}\n\nif (\n  decision === 'Shortlisted' &&\n  !allRequirementsMet\n) {\n  errors.push(\n    'Complete and reconcile all four recruiter assessments before recording a shortlist decision.'\n  );\n}\n\n// Preserve unresolved cases for human review\n\nif (\n  requiresVerification &&\n  decision === 'Not shortlisted'\n) {\n  errors.push(\n    'Resolve outstanding verification issues before recording a final decision.'\n  );\n}\n\nif (\n  triage === 'Missing information' &&\n  (\n    decision === 'Shortlisted' ||\n    decision === 'Not shortlisted'\n  )\n) {\n  errors.push(\n    'Resolve missing information before recording a final recruitment decision.'\n  );\n}\n\n// Determine review completion status\n\nconst isValid = errors.length === 0;\n\nconst finalDecisions = [\n  'Shortlisted',\n  'Not shortlisted'\n];\n\nconst reviewStatus =\n  isValid && finalDecisions.includes(decision)\n    ? 'Completed'\n    : 'Pending';\n\n// Return validated review\n\nreturn [{\n  json: {\n    application_reference:\n      candidate.application_reference || '',\n\n    qualification_check:\n      assessments.qualification_check,\n\n    experience_check:\n      assessments.experience_check,\n\n    communication_check:\n      assessments.communication_check,\n\n    availability_check:\n      assessments.availability_check,\n\n    triage_status: triage,\n\n    recruiter_decision: decision,\n\n    review_reason: reason,\n\n    reviewed_by: reviewer,\n\n    reviewed_at:\n      isValid ? new Date().toISOString() : null,\n\n    review_status: reviewStatus,\n\n    review_valid: isValid,\n\n    validation_errors: errors\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -576,
+        -576
+      ],
+      "id": "f6de8bbc-5173-467b-94cf-f79aa2a98a5a",
+      "name": "Validate Recruiter Decision"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1333b971-e061-4071-b1bd-40cf192c7369",
+              "leftValue": "={{ $json.review_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -336,
+        -576
+      ],
+      "id": "f71355c1-c4f0-4b64-a0c6-fc6d2e3aabeb",
+      "name": "Review Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "a8MyURXJNEtkZaB6",
+          "mode": "list",
+          "cachedResultName": "talentbridge_applications",
+          "cachedResultUrl": "/projects/Av0iXgC28VISQyJn/datatables/a8MyURXJNEtkZaB6"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "application_reference",
+              "keyValue": "={{ $json.application_reference }}"
+            },
+            {
+              "keyName": "review_status",
+              "keyValue": "Pending"
+            },
+            {
+              "keyName": "updatedAt",
+              "keyValue": "={{ $('Retrieve Candidate Record').first().json.updatedAt }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "application_reference": "={{ $json.application_reference }}",
+            "experience_check": "={{ $json.experience_check }}",
+            "triage_status": "={{ $json.triage_status }}",
+            "recruiter_decision": "={{ $json.recruiter_decision }}",
+            "review_reason": "={{ $json.review_reason }}",
+            "reviewed_by": "={{ $json.reviewed_by }}",
+            "reviewed_at": "={{ $json.reviewed_at }}",
+            "review_status": "={{ $json.review_status }}",
+            "availability_check": "={{ $json.availability_check }}",
+            "qualification_check": "={{ $json.qualification_check }}",
+            "communication_check": "= {{ $json.communication_check }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "application_reference",
+              "displayName": "application_reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "candidate_email",
+              "displayName": "candidate_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "vacancy_id",
+              "displayName": "vacancy_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "vacancy_title",
+              "displayName": "vacancy_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "qualification",
+              "displayName": "qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "availability",
+              "displayName": "availability",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "communication_response",
+              "displayName": "communication_response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cv_filename",
+              "displayName": "cv_filename",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "application_status",
+              "displayName": "application_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "submitted_at",
+              "displayName": "submitted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cv_text",
+              "displayName": "cv_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "extracted_qualification",
+              "displayName": "extracted_qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "relevant_experience",
+              "displayName": "relevant_experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "relevant_skills",
+              "displayName": "relevant_skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "supporting_evidence",
+              "displayName": "supporting_evidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "missing_information",
+              "displayName": "missing_information",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "conflicting_information",
+              "displayName": "conflicting_information",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "triage_status",
+              "displayName": "triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "review_status",
+              "displayName": "review_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recruiter_decision",
+              "displayName": "recruiter_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "review_reason",
+              "displayName": "review_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "verification_notes",
+              "displayName": "verification_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "communication_check",
+              "displayName": "communication_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "experience_check",
+              "displayName": "experience_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "availability_check",
+              "displayName": "availability_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "qualification_check",
+              "displayName": "qualification_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -144,
+        -736
+      ],
+      "id": "a4543d6d-4b75-49d5-9055-18ee05697098",
+      "name": "Save Recruiter Decision.",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "863f5b7c-2acc-4579-a2f1-4e0c591cd880",
+              "leftValue": "={{ $json.application_reference ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        48,
+        -736
+      ],
+      "id": "79bb287c-d793-4cb9-b79d-4e2caa9ff487",
+      "name": "Review Saved?"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Review Successfully Saved",
+        "completionMessage": "=\n{{\n  'Your recruitment review and audit record have been successfully saved.\\n\\n' +\n  'Application Reference: ' + $json.application_reference + '\\n' +\n  'Recruiter Decision: ' + $json.new_decision + '\\n' +\n  'Review Status: ' + $json.new_review_status + '\\n' +\n  'Audit Reference: ' + $json.id + '\\n\\n' +\n  'Thank you for completing the TalentBridge recruiter review.'\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1136,
+        -816
+      ],
+      "id": "efef2393-fcee-4d1b-b051-d66ef391f06e",
+      "name": "Review Confirmation",
+      "webhookId": "6ba1d7e3-68f8-4d2e-95de-359cdc0639fe"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Review Not Saved",
+        "completionMessage": "Your recruitment review could not be saved. The candidate record may have been modified by another recruiter or is no longer available for review.\n\nPlease reopen the recruiter review form, retrieve the latest candidate record and submit your assessment again.\n\nContact the TalentBridge administrator if the problem persists.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        -608
+      ],
+      "id": "fb09fb86-67e7-434b-b507-c6189199ba14",
+      "name": "Review Not Saved",
+      "webhookId": "7a2eb2df-8836-48ea-b487-19b8d7fbd367"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Review Validation Failed",
+        "completionMessage": "=\n{{\n  'Your recruitment review could not be accepted because of the following validation errors:\\n\\n' +\n  ($json.validation_errors || []).map(\n    (error, index) => (index + 1) + '. ' + error\n  ).join('\\n') +\n  '\\n\\nPlease reopen the recruiter review form, correct the errors and submit again. No recruitment decision has been saved.'\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        -144,
+        -496
+      ],
+      "id": "cb8974cd-f825-4037-8d50-e63c9bde33c1",
+      "name": "Display Validation Errors",
+      "webhookId": "03be65c5-532b-472e-9355-357904ecea46"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Application Not Found",
+        "completionMessage": "No application was found matching the reference number you entered.\n\nPlease verify the application reference and reopen the TalentBridge Recruiter Review form to try again.\n\nIf the problem persists, contact the TalentBridge administrator.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        -784,
+        -368
+      ],
+      "id": "baa377d2-3b22-49ed-a35a-2168dd0f6b61",
+      "name": "Candidate Not Found",
+      "webhookId": "45ddd8dd-96bc-459a-8311-05460ea6df50"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst previous = $('Retrieve Candidate Record').first().json;\nconst current = $input.first().json;\n\nconst str = (value) => String(value ?? '');\n\nif (!current.application_reference) {\n  throw new Error('Updated candidate record is missing');\n}\n\nif (previous.application_reference !== current.application_reference) {\n  throw new Error('Application reference mismatch');\n}\n\nreturn [{\n  json: {\n    application_reference: str(current.application_reference),\n\n    vacancy_id: str(current.vacancy_id),\n\n    \n    event_type: 'RECRUITER_REVIEW_SAVED',\n\n\n    previous_decision: str(previous.recruiter_decision),\n\n    new_decision: str(current.recruiter_decision),\n\n    previous_review_status: str(previous.review_status),\n\n    new_review_status: str(current.review_status),\n\n    previous_triage_status: str(previous.triage_status),\n\n    new_triage_status: str(current.triage_status),\n\n    qualification_check: str(current.qualification_check),\n\n    experience_check: str(current.experience_check),\n\n    communication_check: str(current.communication_check),\n\n    availability_check: str(current.availability_check),\n\n    review_reason: str(current.review_reason),\n\n    reviewed_by: str(current.reviewed_by),\n\n    reviewed_at: str(current.reviewed_at),\n\n    execution_id: str($execution.id)\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -688
+      ],
+      "id": "cd65caa2-073d-484a-8890-523dbfaa237a",
+      "name": "Prepare Audit Record",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "61kzvq9h1gRqXkrb",
+          "mode": "list",
+          "cachedResultName": "talentbridge_audit_log",
+          "cachedResultUrl": "/projects/Av0iXgC28VISQyJn/datatables/61kzvq9h1gRqXkrb"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "application_reference",
+              "displayName": "application_reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vacancy_id",
+              "displayName": "vacancy_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "previous_decision",
+              "displayName": "previous_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "new_decision",
+              "displayName": "new_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "previous_review_status",
+              "displayName": "previous_review_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "new_review_status",
+              "displayName": "new_review_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "previous_triage_status",
+              "displayName": "previous_triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "new_triage_status",
+              "displayName": "new_triage_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "qualification_check",
+              "displayName": "qualification_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "communication_check",
+              "displayName": "communication_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "availability_check",
+              "displayName": "availability_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "review_reason",
+              "displayName": "review_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "experience_check",
+              "displayName": "experience_check",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        -832
+      ],
+      "id": "15a317c1-46f3-4b51-99f6-5531c2450ad3",
+      "name": "Save Audit Record",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "817c0d22-ed9d-46a9-9ba3-9b28a9894342",
+              "leftValue": "={{ $json.id != null && $json.application_reference === $('Prepare Audit Record').first().json.application_reference }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -784
+      ],
+      "id": "a74857f0-da89-4cab-b398-d73d86d9b4a8",
+      "name": "Audit Saved?"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Review Saved — Audit Warning",
+        "completionMessage": "Your recruitment review has been saved successfully. However, the corresponding audit record could not be saved or verified.\n\nPlease do not submit the review again.\n\nContact the TalentBridge administrator to investigate the audit record and restore the missing review history.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1152,
+        -480
+      ],
+      "id": "eaaeee18-8c9b-4836-a0a7-e7aea86bcfa7",
+      "name": "Audit Save Failed",
+      "webhookId": "f8781786-ed8f-43c4-aa70-fe0a8754f21d"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Retrieve Candidate Record": {
+      "main": [
+        [
+          {
+            "node": "Candidate Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidate Found?": {
+      "main": [
+        [
+          {
+            "node": "Display Candidate Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Candidate Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TalentBridge Recruiter Review": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Candidate Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Display Candidate Evidence": {
+      "main": [
+        [
+          {
+            "node": "Validate Recruiter Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Recruiter Decision": {
+      "main": [
+        [
+          {
+            "node": "Review Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Valid?": {
+      "main": [
+        [
+          {
+            "node": "Save Recruiter Decision.",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Display Validation Errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Recruiter Decision.": {
+      "main": [
+        [
+          {
+            "node": "Review Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Saved?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review Not Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Audit Record": {
+      "main": [
+        [
+          {
+            "node": "Save Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit Save Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Audit Record": {
+      "main": [
+        [
+          {
+            "node": "Audit Saved?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit Save Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Saved?": {
+      "main": [
+        [
+          {
+            "node": "Review Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit Save Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "14fcfcb5-a9e6-43d1-a04b-0977046a4e9c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "727ceab11cbdc6285ddb60e8f21a0919e5fad5551e65ea2f29f20bc678835c8c"
+  },
+  "nodeGroups": [],
+  "id": "eWhYCmjqfW52YYSR",
+  "tags": []
+}
